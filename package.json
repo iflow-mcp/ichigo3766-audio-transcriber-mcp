@@ -1,11 +1,10 @@
 {
-  "name": "audio-transcriber",
+  "name": "@iflow-mcp/ichigo3766-audio-transcriber",
   "version": "0.1.0",
   "description": "A MCP server to transcribe audio files using OpenAI Api",
-  "private": true,
   "type": "module",
   "bin": {
-    "audio-transcriber": "./build/index.js"
+    "iflow-mcp_ichigo3766-audio-transcriber": "./build/index.js"
   },
   "files": [
     "build"

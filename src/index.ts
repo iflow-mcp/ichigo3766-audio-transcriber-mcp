@@ -17,19 +17,19 @@ const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "whisper-1";
 
-if (!OPENAI_API_KEY) {
-  throw new Error('OPENAI_API_KEY environment variable is required');
+let openai: OpenAI | null = null;
+
+if (OPENAI_API_KEY) {
+  const config: { apiKey: string; baseURL?: string } = {
+    apiKey: OPENAI_API_KEY
+  };
+
+  if (OPENAI_BASE_URL) {
+    config.baseURL = OPENAI_BASE_URL;
+  }
+
+  openai = new OpenAI(config);
 }
-
-const config: { apiKey: string; baseURL?: string } = {
-  apiKey: OPENAI_API_KEY
-};
-
-if (OPENAI_BASE_URL) {
-  config.baseURL = OPENAI_BASE_URL;
-}
-
-const openai = new OpenAI(config);
 
 interface TranscribeArgs {
   filepath: string;
@@ -111,6 +111,18 @@ class AudioTranscriberServer {
           ErrorCode.InvalidParams,
           'Invalid transcribe arguments'
         );
+      }
+      
+      if (!openai) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: 'OPENAI_API_KEY environment variable is required for transcription',
+            },
+          ],
+          isError: true,
+        };
       }
       
       let fileStream = null;
